@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <title>Smiley Assistent 😊</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; margin-top: 50px; }
+    button { font-size: 1.2em; padding: 10px 20px; }
+  </style>
+</head>
+<body>
+  <h1>🎙️ Smiley Assistent</h1>
+  <p id="output">Tryk for at starte...</p>
+  <button onclick="startListening()">Start</button>
+
+  <script>
+    const output = document.getElementById("output");
+    const synth = window.speechSynthesis;
+
+    function speak(text) {
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'da-DK';
+      synth.speak(utter);
+    }
+
+    function startListening() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'da-DK';
+      recognition.start();
+
+      output.textContent = "Lytter... 🎧";
+
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript.toLowerCase();
+        output.textContent = "Du sagde: " + transcript;
+
+        // Svar afhængigt af hvad der bliver sagt
+        if (transcript.includes("hej")) {
+          speak("Hej Elliot! Hyggeligt at høre din stemme.");
+        } else if (transcript.includes("hvad er klokken")) {
+          const now = new Date();
+          const time = now.getHours() + ":" + now.getMinutes();
+          speak("Klokken er " + time);
+        } else if (transcript.includes("fortæl en joke")) {
+          speak("Hvorfor kan fisk ikke spille klaver? Fordi de er bange for noder!");
+        } else {
+          speak("Det forstod jeg ikke helt, prøv igen.");
+        }
+      };
+
+      recognition.onerror = function() {
+        output.textContent = "Noget gik galt. Prøv igen.";
+        speak("Ups, der skete en fejl.");
+      };
+    }
+  </script>
+</body>
+</html>

@@ -2,57 +2,82 @@
 <html lang="da">
 <head>
   <meta charset="UTF-8">
-  <title>Smiley Assistent 😊</title>
+  <title>🎙️ Pling Assistent</title>
   <style>
     body { font-family: sans-serif; text-align: center; margin-top: 50px; }
     button { font-size: 1.2em; padding: 10px 20px; }
+    #output { margin-top: 20px; font-size: 1.2em; }
   </style>
 </head>
 <body>
-  <h1>🎙️ Smiley Assistent</h1>
-  <p id="output">Tryk for at starte...</p>
-  <button onclick="startListening()">Start</button>
+  <h1>🔔 Pling Assistent</h1>
+  <p id="output">Tryk på knappen og sig noget</p>
+  <button onclick="startListening()">🎧 Start Lytning</button>
 
   <script>
     const output = document.getElementById("output");
-    const synth = window.speechSynthesis;
 
     function speak(text) {
       const utter = new SpeechSynthesisUtterance(text);
+      const voices = speechSynthesis.getVoices();
       utter.lang = 'da-DK';
-      synth.speak(utter);
+
+      // Find dansk stemme
+      const danish = voices.find(v => v.lang === "da-DK");
+      utter.voice = danish || voices[0];
+
+      speechSynthesis.speak(utter);
     }
+
+    // Forbered stemmer (nogle browsere loader dem asynkront)
+    window.speechSynthesis.onvoiceschanged = () => {
+      speechSynthesis.getVoices();
+    };
 
     function startListening() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       const recognition = new SpeechRecognition();
-      recognition.lang = 'da-DK';
+      recognition.lang = "da-DK";
       recognition.start();
+      output.textContent = "🎙️ Lytter...";
 
-      output.textContent = "Lytter... 🎧";
-
-      recognition.onresult = function(event) {
+      recognition.onresult = (event) => {
         const transcript = event.results[0][0].transcript.toLowerCase();
-        output.textContent = "Du sagde: " + transcript;
+        output.textContent = "🗣️ Du sagde: " + transcript;
 
-        // Svar afhængigt af hvad der bliver sagt
+        // 💬 Kommandoliste
         if (transcript.includes("hej")) {
-          speak("Hej Elliot! Hyggeligt at høre din stemme.");
+          speak("Hej Elliot! Jeg er klar til at hjælpe.");
         } else if (transcript.includes("hvad er klokken")) {
           const now = new Date();
           const time = now.getHours() + ":" + now.getMinutes();
           speak("Klokken er " + time);
         } else if (transcript.includes("fortæl en joke")) {
-          speak("Hvorfor kan fisk ikke spille klaver? Fordi de er bange for noder!");
+          speak("Hvorfor blev computeren stresset? Den havde for mange faner åbne.");
+        } else if (transcript.includes("jeg er her") || transcript.includes("pling test")) {
+          plingTest();
         } else {
           speak("Det forstod jeg ikke helt, prøv igen.");
         }
       };
 
-      recognition.onerror = function() {
-        output.textContent = "Noget gik galt. Prøv igen.";
-        speak("Ups, der skete en fejl.");
+      recognition.onerror = (event) => {
+        output.textContent = "⚠️ Fejl: " + event.error;
+        speak("Der opstod en fejl. Prøv igen.");
       };
+    }
+
+    // ⚡ Testfunktion: Pling bekræfter at hun er her
+    function plingTest() {
+      speak("Jeg er her, Elliot! Jeg er her! Jeg ER HER!");
+      document.body.style.backgroundColor = "#ffe600";
+      output.innerHTML = "⚡ PLING TEST AKTIV! ⚡";
+
+      setTimeout(() => {
+        speak("Alt er OK igen.");
+        document.body.style.backgroundColor = "white";
+        output.innerHTML = "Pling er klar igen.";
+      }, 5000);
     }
   </script>
 </body>
